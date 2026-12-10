@@ -1,0 +1,141 @@
+SafeIoT                        About    Hackathon    Tracks    Rules    Prizes    Judges
+Open-Source Ecosystem
+SafeIoT Center: Continuously Verifying and Benchmarking Security and Privacy in IoT Standards and Systems
+SafeIoT is a non-profit funded by NSF to advance security and privacy assurance for IoT standards and their real-world implementations, through open-source tools and community-driven research.
+Submit Your Project 🥷
+Join the Discord 👾
+New to the hackathon?  See the tracks, rules, and prizes →
+Our Vision
+Consumers increasingly rely on IoT products for home safety, health, and everyday convenience. Yet a critical gap persists: popular IoT standards, their open-source implementation, and IoT vendors' implementation lack holistic, rigorous security and privacy verification — from empirical and human-centered evaluation, to vulnerability detection grounded in systematic or mathematical formal methods. The  SafeIoT center addresses this gap by establishing a community-driven open-source ecosystem with a CI/CD infrastructure that continuously verifies open-source IoT standards and IoT vendor's implementations, with an initial focus on the Matter standard and SBOM in IoT context.
+We envision that every IoT standard and standardization update is accompanied by timely, rigorous, and human-centered security verification — covering specification documents, technical design, implementation, configuration, and cybersecurity labels.
+SafeIoT's CI/CD infrastructure will be maintained by a distributed community of contributors from industry, academia, government, and the open-source community, ensuring continuous security assurance as IoT standards and their real-world implementations evolve.
+SafeIoT Open-Source CI/CD Pipeline
+SafeIoT Center maintains an open-source pipeline that incorporates and operationalizes state-of-the-art tools and systems to continuously verify the security and privacy of IoT standards, such as Matter, and consumer IoT products and systems, such as Google Home, Apple Home, and SmartThings.
+SafeIoT CI/CD pipeline for continuously verifying IoT standards, products, and implementations.
+Examples of Open-Source Tools Deployed on the SafeIoT CI/CD Pipeline
+Implementation Verification     UMCCI Checker
+Automatically identifies security vulnerabilities in IoT vendors' Matter SDK integrations. The flaws it found have been fixed by CSA, Apple, Google, SmartThings, Comcast, and Tuya.
+Protocol Design Verification     VerioT
+Formally verifies the design of standard IoT protocols via automated model checking. Reported 30+ vulnerabilities adopted by 100+ IoT vendors.
+Configuration Verification     P-Verifier
+Formally verifies IoT access control policies. Adopted by AWS as part of AWS IoT Device Defender; also adopted by the UK Ministry of Defence.
+Cybersecurity Label Verification     Lalaine
+Verifies cybersecurity labels of mobile apps. Has detected thousands of non-compliant iOS apps from the Apple App Store. Adopted by the FTC.
+Support
+SafeIoT Center is supported by  NSF , UIUC, UNC Charlotte, and Indiana University.
+Community Building
+SafeIoT Hackathon
+As part of the SafeIoT community engagement effort, we host a series of online competitions inviting engineers, researchers, and students to contribute tools and approaches that can be added to the SafeIoT CI/CD pipeline and applied to real-world IoT security and privacy challenges.
+Submission Deadline
+[STRUCK:December 10th, 2026]December 13th, 2026 — 11:59pm (AoE)
+Your submission is on time as long as it is still December 13th somewhere in the world (UTC−12).
+Submit Project
+Join the Discord
+Projects are submitted through our HotCRP portal. Join the Discord for all updates, deadline reminders, and questions.
+Who Should Join:  Students, security researchers, software engineers, and IoT developers.
+What You'll Build:  Open-source tools or prototypes that can be integrated into the SafeIoT pipeline to verify specific security or privacy issues in consumer IoT, IoT standards, and implementations of those standards.
+Impact:  Your work will directly improve security assurance for IoT standards used by hundreds of millions of consumer devices worldwide.
+Hackathon Tracks
+Track 1
+IoT Vulnerability Detection
+Tools and systems that identify vulnerabilities from IoT standards and implementations of those standards, including open-source projects and commodity IoT products such as Google Home, Apple Home, and SmartThings.
+Full track requirements →
+Track 2
+IoT SBOM, CBOM, and AI-BOM Verification
+Tools and systems that identify security, privacy and compliance issues related to Software Bills of Materials (SBOMs), Cryptographic Bills of Materials (CBOMs), and AI Bills of Materials (AI-BOMs) for IoT systems, products, or open-source projects.
+Full track requirements →
+Competition Rules
+The hackathon is a  project competition . Any  open-source  software related to security and privacy in IoT standards and systems is eligible. Your submission must align with one of the two tracks above and show how the tool or approach could fit into the SafeIoT pipeline — see each track for its detailed requirements.
+A complete submission has  three parts : a scientific paper, a public code repository, and a pitch video. All three are required to be considered for an award.
+Scientific paper, up to 5 pages  — a PDF in double-column
+ACM format
+presenting your work as a research contribution, plus up to 2 additional pages for references and appendices.
+Code repository  — publicly accessible by the deadline, with setup, usage, and reproducibility instructions. It should carry a permissive open-source license (MIT, Apache 2.0, or BSD).
+Pitch video, max 5 minutes  — using the
+official slides template .
+Single-blind review:  authors can include their names and affiliations (the author list) in the PDF. Judges will see who the authors are; authors will not see who the judges are.
+PC conflicts:  when you submit on HotCRP, please specify your PC conflicts carefully, such as judges who are your advisors, advisees, collaborators, or colleagues at your institution, so they are kept away from your submission.
+Evaluation Criteria
+Problem Definition
+A clearly defined threat — security, privacy, or conformance — and what the best existing defenses do about it today, including where they fall short.
+Technical Innovation
+How novel the approach is, and what it can verify that existing tools cannot.
+Methodological Rigor
+Clear rules and ground truth, representative data, comparison against baselines, and quantitative results.
+Impact Potential
+Usefulness to manufacturers, auditors, regulators, and buyers — and how well it scales across IoT domains.
+Clarity and Presentation
+A clear end-to-end pipeline, and honesty about what is automated, what needs manual review, and what stays unverifiable.
+Prizes
+Winners will be notified by  January 30th, 2027  (tentative). Prizes are awarded across both hackathon tracks combined, not separately per track: first, second, and third place will be selected from all participants. Issuing of the monetary prizes is subject to final security and compliance checks, while the certificates for winners will be guaranteed. To qualify for the award, award winners should agree to deploy their tool/artifacts as open-source components to the SafeIoT CI/CD pipeline, under a permissive open-source license (e.g., MIT, Apache 2.0, or BSD).
+1st Place
+$2,500
+Certificate of Excellence + invitation to present at  SafeOSE '27 NDSS workshop
+2nd Place
+$1,000
+Certificate of Excellence + invitation to present at  SafeOSE '27 NDSS workshop
+3rd Place
+$800
+Certificate of Excellence + invitation to present at  SafeOSE '27 NDSS workshop
+Organizers
+Luyi Xing
+Associate Professor of Computer Science, UIUC
+Jean Camp
+Distinguished Professor, UNC Charlotte
+Xiaojing Liao
+Associate Professor of Computer Science, UIUC
+Yue Xiao
+Assistant Professor of Computer Science, William & Mary
+Long Cheng
+Associate Professor, Clemson University
+Industry Mentor
+Brian LaMacchia
+Industry Mentor
+Hackathon Judges
+Brian LaMacchia
+Bill Newhouse
+Cybersecurity Engineer & Project Lead
+NIST
+Jeffrey Marron
+Security Engineer
+U.S. Department of Commerce | NIST
+Michael Fagan
+Technical Lead, Cybersecurity for IoT Program
+NIST
+Jeff Shapiro
+Director of License Scanning
+The Linux Foundation
+Jayati Dev
+Researcher
+Comcast
+Luyi Xing
+Associate Professor
+UIUC
+Jean Camp
+Distinguished Professor
+UNC Charlotte
+Xiaojing Liao
+Associate Professor
+UIUC
+Long Cheng
+Associate Professor
+Clemson University
+Yue Xiao
+Assistant Professor
+William & Mary
+Yifan Zhang
+Assistant Professor
+San Diego State University
+FAQ
+Who can participate?
+Anyone with an interest in IoT security — students, professionals, and researchers.
+Is it free to enter?
+Yes, participation is completely free.
+Do I need a team?
+You can apply solo or as a team of up to 4.
+What background do I need?
+Familiarity with software security, systems programming, or IoT is helpful. We will provide onboarding materials and mentor support throughout the event.
+Who can I contact with questions?
+Please email sdiotsec@gmail.com with any questions.
+© 2026 SafeIoT. All rights reserved.
+LINKS: ['#about', '#hackathon', '#judges', '#prizes', '#rules', '#tracks', '/', '/_astro/index.CWpCymfS.css', '/favicon.svg', 'https://discord.gg/yKvZVc6zHH', 'https://docs.google.com/document/d/1XnCAlX3qjhVQM1xQTWx8th_L-iPoZyyqnb_N_99s_3Y/', 'https://docs.google.com/document/d/1zkFsbM5YDCZ058SIRBHKXqxlLd_yzl20QCciHur_C1M/', 'https://docs.google.com/presentation/d/1Spw4jJY4EMfca-S9v5YgR1F6E7alMJ3g0vhYLiVTcyE', 'https://github.com/P-Verifier/P-Verifier', 'https://github.com/VerioT/VerioT', 'https://github.com/systemsecurity-uiuc/safeiot-vuln-pipeline/tree/main/pipeline_harness/umcci-checker', 'https://github.com/xiaoyue10131748/Lalaine', 'https://hotcrp.safe-iot.com/', 'https://safe-ose.github.io/', 'https://www.acm.org/publications/proceedings-template', 'https://www.linkedin.com/in/brianlamacchia', 'https://www.nsf.gov/awardsearch/show-award?AWD_ID=2604255']

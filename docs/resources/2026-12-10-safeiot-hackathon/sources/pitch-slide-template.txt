@@ -1,0 +1,30 @@
+Presentation title
+Short subtitle or one-sentence value proposition
+Team / presenter / date
+1
+
+SECTION / CHAPTER
+Section title
+A short transition statement
+2
+
+Dark content title
+First key point
+Second key point
+Third key point
+3
+
+Light content title
+First key point
+Second key point
+Third key point
+4
+
+Two-column content title
+Left-column heading
+First supporting point
+Second supporting point
+Right-column heading
+First supporting point
+Second supporting point
+5

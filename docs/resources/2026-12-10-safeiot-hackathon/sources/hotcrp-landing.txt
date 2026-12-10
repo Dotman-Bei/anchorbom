@@ -1,0 +1,20 @@
+SafeIoT Hackathon
+SafeIoT Hackathon
+This site requires JavaScript.  Your browser does not support JavaScript.
+Report bad compatibility problems
+Conference information
+Deadlines
+Program committee
+Welcome to the SafeIoT Hackathon submissions site.
+Sign in
+Email
+Forgot your password?
+Password
+Sign in
+New to the site?  Create an account
+Sign in
+Submissions
+Sign in  to manage submissions.
+Deadline:  Monday Dec 14, 2026, 11:59:59 AM UTC
+HotCRP
+LINKS: ['/', '/deadlines.php', '/forgotpassword.php', '/images/review48.svg', '/newaccount.php', '/signin.php', '/stylesheets/style.css?mtime=1794493769', '/users.php/pc', 'https://github.com/kohler/hotcrp/', 'https://hotcrp.com/']
