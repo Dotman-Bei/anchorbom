@@ -1,6 +1,7 @@
 # AnchorBOM design spec
 
-**Status:** design approved in dialogue on 2026-12-10 (architect, Step 1); this written spec awaits the user's review.
+**Status:** design approved in dialogue on 2026-12-10 (architect, Step 1); written spec reviewed and approved by the
+user on 2026-12-10 with six changes, folded in.
 **Source brief:** `docs/idea-forge/2026-12-10-anchorbom-brief.md`. **Pack:** `docs/resources/2026-12-10-safeiot-hackathon/`.
 **Runsheet:** `docs/guide/2026-12-10-safeiot-hackathon-runsheet.md`. **Tollgate:** `docs/tollgate/2026-12-10-tollgate.md`.
 
@@ -87,7 +88,11 @@ router package-key checking.
 
 1. One command runs on the demo case (`./pipeline_harness/anchorbom/run.sh`).
 2. The vendor CBOM says "firmware signing: ECDSA-P256, crypto-agile" and declares the signing key as secured by an
-   HSM. `cyclonedx validate` accepts it; `sbom-tools` (a PQC grader) schedules P-256 for migration.
+   HSM (approved by the user). What `cyclonedx validate` and `sbom-tools` do with it is stated **only as observed
+   in a real run** of the pinned versions on the committed demo BOM, with the command and its output saved under
+   `eval/results/baselines/demo/`. The expected behaviour is that `cyclonedx validate` accepts the BOM and
+   `sbom-tools` schedules P-256 for migration. If either behaves differently, the task that runs them stops BLOCKED,
+   the user is told, and the demo and paper wording follows what was observed.
 3. AnchorBOM's report shows the claim **Contradicted**, with two labelled reasons:
    - the image is signed with a catalogued public sample key (MCUboot `root-ec-p256.pem`): **from image bytes**;
    - the key sits in a verifier declared write-protected with no update path: **from declaration**.
@@ -119,6 +124,11 @@ Case id `demo-edge-sensor` (fictional device "Demo edge sensor (constructed)", f
   after, never committed), `--header-size 0x200 --pad-header --align 4 --version 1.0.0 --slot-size 0x76000` (slot0
   size from the board's own devicetree, `nrf52840_partition.dtsi`), default KEYHASH TLV. Labelled constructed: the
   payload is real; the signing is ours; the image is only parsed, never executed.
+- **Not bootable as built (checked 2026-12-10):** the dashboard build is not configured for MCUboot chain-loading
+  (`# CONFIG_BOOTLOADER_MCUBOOT is not set`, `CONFIG_FLASH_LOAD_OFFSET=0`, `# CONFIG_USE_DT_CODE_PARTITION is not
+  set` in its published `-config`), and its vector table puts the reset handler at `0x1f71`, linked at flash address
+  0 rather than in slot 0 at `0xc000`. The signed image is a valid MCUboot image for static analysis; MCUboot would
+  not boot it as built. `PROVENANCE.md`, the paper and the video script say so in those words.
 - **Model partition** `artifacts/model.bin`: the same 2,488 model bytes as a separate, unsigned partition file.
 - **Declared BOM** `declared/vendor.cdx.json` (CycloneDX 1.6): SBOM components (the Zephyr application 1.0.0, MCUboot
   as bootloader), CBOM (algorithm asset ECDSA-P256 for firmware signing with property `vendor:crypto-agility` =
@@ -481,6 +491,9 @@ from somewhere other than AnchorBOM's own rules:
 - **Sample-key hit:** the sweep writes hits only to `eval/.private/hits.json` under anonymous ids (Vendor-1,
   Product-1); the task stops BLOCKED; nothing names the vendor or product until the user decides. Default: anonymised
   until the vendor has been told.
+- **No hit, list published:** if the MCUboot-family part finds no sample-key hit, its candidate list moves from
+  `eval/.private/` to `eval/sweep/mcuboot/candidates.json` and is committed (its sha256 must equal the frozen
+  commitment), so the result can be reproduced.
 - **Unsigned images** are reported as observed facts with the project's own documentation cited beside them.
 - Results are reported as "N of M sampled releases" with how they were chosen; finding no sample-key release is a
   result and is reported.
@@ -502,8 +515,14 @@ Runners start once slice 1's cases and findings format exist, in parallel with s
 ### 9.5 Freeze and splits (user changes)
 
 - A **dev split** (seed `dev-20261211`) is used while writing rules.
-- At the freeze, `eval/FREEZE.json` records the sha256 of every file in `3_security_analysis/anchorbom/anchorbom/`
-  and in `eval/construct/` and `eval/inject/` (the whole analysis package and the case generator).
+- At the freeze, `eval/FREEZE.json` records the sha256 of every file that can change a result: everything in
+  `3_security_analysis/anchorbom/anchorbom/` except `anchorbom/report/` (the report generator and its vendored skill
+  files, which only render `findings.json`); `1_analysis_object/anchorbom/catalog/`, `kb/`, `policy/` and
+  `schemas/`; `3_security_analysis/anchorbom/requirements.txt`; and `eval/construct/` and `eval/inject/` (the case
+  generator).
+- **The report exclusion is tested:** `tests/test_report_independence.py` runs the analysis in a subprocess with
+  `anchorbom.report` made unimportable and `--no-report`, runs it again normally, and asserts the two `findings.json`
+  files are byte-identical.
 - Only then is the **held-out split** generated (seed `heldout-20261212`, new payload subset, fresh keys, new device
   names). The held-out task's gate refuses to run if any frozen file's hash differs.
 - If anything is fixed after a held-out run, a **new** held-out split is generated (seed suffix incremented), the old
@@ -582,8 +601,10 @@ baselines and adding a format, rule or device. `TBD-post-build:` lines for the d
   before Step 2.5 records the video** (the title slide carries it). No name, email, affiliation or location is
   committed until then.
 - Numbers: `eval/metrics/emit_tex.py` writes `paper/generated/numbers.tex` (macros only) from `eval/results/*.json`;
-  `paper/tools/lint_numbers.py` fails if a digit appears in the results or evaluation prose outside a macro (years,
-  section and figure references allowlisted). `paper/tools/lint_words.py` enforces §1.1 (no bare "verified", no
+  `paper/tools/lint_numbers.py` fails if a digit appears in the results or evaluation prose outside a macro. Its
+  allowlist: years, section, table and figure references, and algorithm, standard and version names (for example
+  P-256, RSA-2048, SHA-256, Ed25519, IR 8547, SP 800-131A, CNSA 2.0, CycloneDX 1.7, Python 3.9, v2025.10), kept as
+  an explicit list of patterns in the script. `paper/tools/lint_words.py` enforces §1.1 (no bare "verified", no
   absolute capability claims).
 - Page limits: `\label{body-end}` before the references; `paper/tools/check_pages.py` reads the `.aux` and the log to
   prove body <= 5 pages and total <= 7.
@@ -604,7 +625,9 @@ baselines and adding a format, rule or device. `TBD-post-build:` lines for the d
   subsection. Baseline runners run in parallel from the end of slice 1, required ones first.
 - **Then:** the freeze, held-out generation and final metrics (numbers frozen 2026-12-12 end of day); paper results and
   page gate; README; submission-draft facts.
-- **Stretch last:** S-ESP, S-OWRT, S-PQC, S-BASE (droppable).
+- **Stretch last:** S-ESP, S-OWRT, S-PQC, S-BASE (droppable). **Stretch versus freeze:** a stretch item that changes
+  a frozen file (§9.5) is built before the freeze or dropped. After the freeze, only work that leaves every frozen
+  file untouched runs (paper, README, report styling, baselines that read outputs).
 - **Human checkpoints:** policy-date mismatch; sample-key hit; every UI gate waiver; a format not finished by the
   freeze; author block before Step 2.5; public flip and submission at Step 3 (outward-facing, user's consent).
 
@@ -636,7 +659,7 @@ validated against the committed 1.7 schema with `jsonschema` (dev only). The 3.9
 | D9 | Sample-key catalog from pinned upstream commits; only public halves and fingerprints committed; private halves fetched to a temp folder at build time and deleted | secrets rule; push protection |
 | D10 | `locked` only with a documented or declared statement; otherwise `unknown` / needs review | never guessed |
 | D11 | P1 thresholds from SP 800-131A r2 and the primary-source IR 8547 dates, applied at `--as-of` | rules cite primary sources |
-| D12 | CLI: `python -m anchorbom scan <case> --out <dir> --as-of DATE [--keyring PATH] [--pubkey PATH]` and `run` for a batch | one entry point for harness and evaluation |
+| D12 | CLI: `python -m anchorbom scan <case> --out <dir> --as-of DATE [--keyring PATH] [--pubkey PATH] [--data-root PATH] [--no-report]` and `run` for a batch | one entry point for harness and evaluation |
 | D13 | AI model detection: TFLite only, with byte-identical matching and a flatbuffer-extent fallback | testable against a real model |
 | D14 | pytest (dev, 3.12) with in-test fixtures; the 3.9 floor proven by `run.sh` under uv-managed CPython 3.9 from a fresh clone | pytest 9.2 needs 3.10+ |
 | D15 | Evaluation venv `eval/.venv`; downloads cached in `eval/.cache/` (gitignored), sha256-pinned, retries and mirror for OpenWrt | keeps `run.sh` free of evaluation tooling |
@@ -652,7 +675,13 @@ Required system installs (WSL), run by the architect on approval with sha256 che
 `python3.12-venv` + `python3-pip`; `uv` 0.13.14 + CPython 3.9 via uv; `u-boot-tools` 2025.10-0ubuntu0.24.04.4 +
 `device-tree-compiler` 1.7.0; `rauc` 1.11.3-2; `texlive-publishers`, `texlive-latex-extra`, `latexmk`,
 `texlive-fonts-extra` (TeX Live 2023.20240207, about 1.0 GB); Go 1.27.5; `cyclonedx-cli` v0.33.1; `sbom-tools` 0.4.0;
-CBOMkit-theia v1.3.0. Droppable installs happen when their tasks are reached: `binwalk` 2.3.4, `sbomqs` 2.1.4,
+CBOMkit-theia v1.3.0. **Added 2026-12-10 (user approval, option A):** Ubuntu's `u-boot-tools` does not ship
+`fit_check_sign`, so it is built from the official U-Boot source (`github.com/u-boot/u-boot`, tag `v2025.10`, commit
+`e50b1e8715011def8aff1588081a2649a2c6cd47`, the same version as the installed `mkimage`) with
+`make tools-only_defconfig && make tools-only`, and only `fit_check_sign` is installed to `/usr/local/bin`; build
+packages `flex`, `bison`, `libssl-dev`, `uuid-dev`, `libgnutls28-dev` (13.7 MB) from the Ubuntu archive. Installed
+and working; the shallow clone was 57 MB (estimated 30-40 MB beforehand; reported to the user).
+Droppable installs happen when their tasks are reached: `binwalk` 2.3.4, `sbomqs` 2.1.4,
 `cdxgen` 13.9.0. Python packages go into project venvs during the build. Data downloads are fetched by build tasks
 through pinned fetch scripts (HAOS 18.5 bundles, OpenWrt FIT images, ESP release binaries, MCUboot-family assets,
 upstream key files, CycloneDX schemas, the TFLM model, NIST and NSA documents). The install result is recorded in the
