@@ -23,10 +23,21 @@
 `C:\Users\bamig\Documents\VIBE CODE\Hackathons\safeiot-hackathon-2026` (sibling of the kit).
 
 ## Tollgate
-No report yet: Step 0a's Stage 0 creates `docs/tollgate/<date>-tollgate.md`. Guide pre-check 2026-12-10
-(not a substitute for the report): git, gh (Dotman-Bei), kit not behind origin, repo, Chrome extension
-all responded. Seen on this machine: Python 3.12, uv, Node 22, ffmpeg 9, WSL2 Ubuntu-24.04, 38.8 GB free;
-**no Docker, no LaTeX**.
+`docs/tollgate/2026-12-10-tollgate.md` (27e28c6). Verdicts: 0a, 0, 1, 2, 2.5, 3 all **CLEAR**.
+Open rows: no LaTeX anywhere (C2: Overleaf or a user-approved TeX install in WSL, decide before Step 1);
+no Docker (C3: prefer native baselines); executor variants not yet in `.claude/agents/` (before Step 2);
+computer-use absent in VS Code (2.5 stays browser-based). Routing: per-spawn; opus-5-5 / sonnet-5-5 /
+haiku-5-5 verified.
+
+## Pack verification (guide, 2026-12-10)
+Pack `docs/resources/2026-12-10-safeiot-hackathon/` (33937cb): INDEX, event, tracks, 7 technology files,
+prior art, raw captures. Judging criteria match the live page. Spot-checked live: Track 2 pipeline repo
+layout; OpenWrt 25.12.6 ramips/mt7621 SBOM (CycloneDX 1.4, 130 components, no purl/hashes/dependencies).
+- **Correction to the guide's 0a kickoff:** the Track 2 pipeline is
+  `systemsecurity-uiuc/safeiot-supply-chain-pipeline`, not `safeiot-vuln-pipeline` (Track 1).
+- downloads.openwrt.org refused connections briefly from this machine, then recovered. Fetch scripts need
+  retries, a mirror (archive.openwrt.org) and sha256 pins.
+- Research papers in `prior-art.md` are from search summaries: re-read before citing numbers.
 
 ## Goal
 Place in the top three (the user asked for a sponsor track; the event has none).
@@ -71,19 +82,20 @@ User skills: Solidity/DeFi, TypeScript/React, Python/ML.
 | Step | Status | Artifact | Seat settings |
 |---|---|---|---|
 | guide | in progress | this file | claude-sonnet-5-5, high |
-| 0a | pending (kickoff handed over 2026-12-10) | `docs/resources/` | opus, high |
-| 0 | pending | `docs/idea-forge/` | |
+| 0a | done, verified | `docs/resources/2026-12-10-safeiot-hackathon/` | claude-opus-5-5, high |
+| 0 | pending (kickoff handed over 2026-12-10) | `docs/idea-forge/` | opus, max |
 | 1 | pending | `docs/superpowers/` | |
 | 2 | pending | task commits | |
 | 2.5 | pending | `docs/demo/` | |
 | 3 | pending | `docs/gates/` | |
 
 ## Next action
-User: run the Step 0a kickoff in a new chat tab on the project repo, then return here.
+User: run the Step 0 (idea-forge) kickoff in a new chat tab, then return here for brief review and calendar fit.
 
 ## Open blockers / to confirm
 - User: join the Discord; create a HotCRP account early and check whether an abstract must be registered
   before the deadline.
 - User: ask the organizers whether a winner based outside the US can receive the cash prize, and whether
   there are rules on AI-assisted work (none are published).
+- User: screenshot the HotCRP new-submission form (pack gap G2) and paste any rule posts from Discord (G1).
 - Needed before submission: author name(s) and affiliation for the PDF.
