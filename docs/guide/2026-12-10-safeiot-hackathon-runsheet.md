@@ -103,13 +103,21 @@ already finished.
 | guide | in progress | this file | claude-sonnet-5-5, high |
 | 0a | done, verified | `docs/resources/2026-12-10-safeiot-hackathon/` | claude-opus-5-5, high |
 | 0 | done, verified | `docs/idea-forge/2026-12-10-anchorbom-brief.md` | claude-opus-5-5, max |
-| 1 | pending (kickoff handed over 2026-12-10) | `docs/superpowers/` | opus, xhigh |
+| 1 | spec done and user-approved (f1936d1); plans pending | `docs/superpowers/` | claude-opus-5-5, xhigh |
 | 2 | pending | task commits | |
 | 2.5 | pending | `docs/demo/` | |
 | 3 | pending | `docs/gates/` | |
 
 ## Next action
-User: run the Step 1 (architect) kickoff in a new chat tab, then return here to verify spec, plans and manifest.
+User: run the Step 1 planning kickoff in a NEW chat tab (Opus, xhigh), then return for baton verification.
+
+## Interruptions (2026-12-10)
+- The first architect session was stopped twice by safety checks: during a scratch TFLite prototype, then on
+  a guide-written block asking it to write out collected facts (flagged as reasoning extraction). Abandon that
+  session. Hand off through committed files and short task summaries only; never ask a session to dump its
+  context or notes about its own thinking.
+- TFLite matching: byte-identical is required and gated on the real Zephyr model; the flatbuffer-extent
+  fallback is droppable. No planning-time prototype.
 
 ## Open blockers / to confirm
 - User: join the Discord; create a HotCRP account early and check whether an abstract must be registered
