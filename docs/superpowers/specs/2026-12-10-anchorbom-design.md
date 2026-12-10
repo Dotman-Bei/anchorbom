@@ -91,8 +91,8 @@ router package-key checking.
 3. AnchorBOM's report shows the claim **Contradicted**, with two labelled reasons:
    - the image is signed with a catalogued public sample key (MCUboot `root-ec-p256.pem`): **from image bytes**;
    - the key sits in a verifier declared write-protected with no update path: **from declaration**.
-4. On the timeline, the device's bar turns red where the verified IR 8547 disallowance date cuts through its declared
-   support period (support declared until 2037-12-31).
+4. On the timeline, the device's bar turns red where the IR 8547 (final) disallowance date, read from the primary
+   source (§7.3), cuts through its declared support period (support declared until 2037-12-31).
 
 If the real-image sweep finds a real sample-key-signed release, the user decides whether and how it appears (§9.3);
 until then the demo uses the constructed case, labelled "constructed".
@@ -123,8 +123,12 @@ Case id `demo-edge-sensor` (fictional device "Demo edge sensor (constructed)", f
 - **Declared BOM** `declared/vendor.cdx.json` (CycloneDX 1.6): SBOM components (the Zephyr application 1.0.0, MCUboot
   as bootloader), CBOM (algorithm asset ECDSA-P256 for firmware signing with property `vendor:crypto-agility` =
   `crypto-agile`; key asset with `securedBy.mechanism` = `HSM`), ML-BOM (the model, with its sha256).
-- **Device declaration** `device.json`: chip nRF52840, first-stage verifier MCUboot, bootloader flash write-protected,
-  no bootloader update path, support end 2037-12-31, each field with a source quote marked "constructed declaration".
+- **Device declaration** `device.json`: chip nRF52840, first-stage verifier MCUboot, the MCUboot key hash of the
+  public key built into the bootloader (the device-side trust anchor), bootloader flash write-protected, no bootloader
+  update path, support end 2037-12-31, each field with a source quote marked "constructed declaration".
+- **Trust shown for the demo:** "signature matches key `root-ec-p256` (from image bytes)"; "device trusts this key:
+  declared anchor (from declaration)", because the bootloader key hash in `device.json` equals the key's MCUboot key
+  hash. The image's own `KEYHASH` TLV only names the key the image claims; it is never a trust anchor.
 
 ## 3. Architecture
 
@@ -168,10 +172,21 @@ docs/                                     spec, plans, manifest, gates, tollgate
 
 | Track 2 stage | Where | What happens |
 |---|---|---|
-| collect | `1_analysis_object/anchorbom/samples/<case>/` | `case.json` lists the artifacts (images, partitions, release-package files), the declared BOMs, `device.json`, optional public keys or keyrings |
+| collect | `1_analysis_object/anchorbom/samples/<case>/` | `case.json` (schema below) lists the artifacts (images, partitions, release-package files), the declared BOMs, `device.json`, optional public keys or keyrings |
 | extract, normalise | code in `3_security_analysis/anchorbom/anchorbom/formats/` (documented by `2_preprocess/anchorbom/README.md`) | detect each artifact's format; parse it; list signing assets, artifacts with sha256, AI model occurrences; normalise algorithm names to `cryptography-defs` naming; fingerprint keys |
 | compare, flag | `anchorbom/cbom.py`, `rules/`, `catalog.py`, `rot.py`, `expiry.py` | generate the evidence-backed CBOM; run the finding rules; match keys against the catalog; resolve mutability and expiry |
 | results | `4_analysis_output/anchorbom/` | `cbom.cdx.json`, `findings.json`, `report.html` |
+
+**`case.json`** (JSON Schema committed as `schemas/case.schema.json`): `id` (folder name), `title`, `constructed`
+(bool; constructed cases are labelled in every output), `artifacts` (list of `{"path", "role", "name"}`, optional
+`"format"` hint and `"partition"` `{"offset", "size"}`), `declared` (list of BOM paths), `device` (path to
+`device.json` or null), `pubkeys` (list of PEM paths, optional), `keyring` (PEM bundle path or null). Every path is
+relative to the case folder and must resolve inside it.
+
+**Data root:** the package finds `catalog/`, `kb/`, `policy/` and `schemas/` under
+`1_analysis_object/anchorbom/`, located from the package's own path (`Path(__file__).resolve().parents[3]` is the
+repo root, the same in this repo and in the pipeline repo after the PR). `--data-root PATH` overrides it.
+`4_analysis_output/anchorbom/latest/` is gitignored; `example_run/` is committed.
 
 ### 3.3 Package modules (one responsibility each)
 
@@ -219,8 +234,9 @@ runtime, no `str.removeprefix`-era assumptions beyond 3.9.
 - **`SigningAsset`**: `id`, `format`, `stage` (verifying-stage id, e.g. `mcuboot`, `esp32-rom`, `uboot`, `rauc`),
   `scheme` (normalised, e.g. `ECDSA-P256-SHA256`), `family`, `key_bits`, `curve`, `hash_alg`, `key_fingerprints`
   (`{"spki-sha256": hex, "mcuboot-keyhash": hex, ...}`), `key_source` (`embedded` | `key-hash-only` | `certificate` |
-  `supplied`), `signature` (§4.2), `trust` (§4.2), `covers` (artifact ids), `certificate` (subject, issuer, not
-  before/after, self-signed, serial), `evidence` (list).
+  `supplied`), `signature` (§4.2), `trust` (§4.2), `catalog_match` (catalog entry id or null: a fact about the key's
+  identity, never a trust anchor), `covers` (artifact ids), `certificate` (subject, issuer, not before/after,
+  self-signed, serial), `evidence` (list).
 - **`ModelOccurrence`**: `format` (`tflite`), `artifact`, `offset`, `length`, `sha256`, `length_method`
   (`byte-identical-match` | `flatbuffer-extent`).
 - **`DeclaredClaim`**: `bom_file`, `pointer`, `bom_ref`, `kind`, `value`.
@@ -237,12 +253,15 @@ runtime, no `str.removeprefix`-era assumptions beyond 3.9.
   `does-not-match`, `key-unavailable` (no public key to check against), `not-checked` (format part not checked, with a
   reason).
 - `trust` says whether the device trusts that key: `{"anchor": "keyring" | "key-digest" | "documented-anchor" |
-  "declared-anchor" | "catalogued-sample-key" | "none", "evidence": Evidence}`. Trust is established only from a
-  supplied keyring, a key digest the image or declaration carries, or a documented or declared anchor, and is labelled
-  with that evidence source.
-- The report, paper, README and video never print a bare "verified"; a lint check over generated text and
-  `paper/`, `README.md` fails on the word "verified" outside the phrases "verified boot" (U-Boot's own feature name)
-  and quoted tool output.
+  "declared-anchor" | "none", "evidence": Evidence}`. Trust is established only from a supplied keyring, a
+  device-side key digest supplied with the case (for example an eFuse key digest or the key hash built into a
+  bootloader), or a documented or declared anchor, and is labelled with that evidence source. A digest the image
+  carries about itself (MCUboot `KEYHASH`, a FIT `key-name-hint`) only names the key the image claims and never
+  establishes trust. With no anchor, `trust.anchor` is `none` and the report says "device trust not established".
+- The report, paper, README and video never print a bare "verified"; `paper/tools/lint_words.py` runs over the
+  generated report text, `paper/`, `README.md` and, at Step 2.5, the video script, and fails on the word "verified"
+  outside the phrase "verified boot" (U-Boot's own feature name) and quoted tool output. This spec and the plans are
+  internal documents and are not linted; public prose says "primary-source" or "final" for the IR 8547 dates.
 
 ### 4.3 Verdicts and risk
 
@@ -262,6 +281,11 @@ truthfully is `supported` and still `risk: true`). Each risk carries its policy 
 **Claim aggregation for the report:** each declared signing claim group (a CBOM algorithm asset, its key asset and its
 agility properties) takes the most severe verdict of its findings, ordered `contradicted` > `undeclared` >
 `unverifiable` > `needs-review` > `supported`, and lists every contradicting reason with its evidence source.
+A finding belongs to a group only when its `subject` is the bom-ref of that group's algorithm, key or certificate
+asset (S1-S7, and P1 on a declared asset). Findings with no declared subject (S8, S9, undeclared C1/C2, Q1, Q2, P1 on an
+undeclared asset) belong to no group: they appear in their own report sections and in the device summary counts,
+and never change a group's verdict. The hero's device verdict is the most severe group verdict, shown with the
+count of findings outside any group.
 
 ### 4.4 Date-dependent checks (user change, section 1)
 
@@ -344,7 +368,7 @@ reading downloads runs with `-I` where it is a standalone script.
 | `S1:Signing algorithm mismatch` | declared signing algorithm vs extracted scheme family | supported / contradicted | no | (claim mismatch) |
 | `S2:Signing key size mismatch` | declared key size or curve vs extracted | supported / contradicted | no | (claim mismatch) |
 | `S3:Signing key identity mismatch` | declared key fingerprint or certificate vs extracted | supported / contradicted | no | (claim mismatch) |
-| `P1:Deprecated or weak signing algorithm` | image-only: an extracted scheme or key size is deprecated, disallowed or weak per SP 800-131A r2 and the verified IR 8547 dates, with or without a claim | supported if declared, undeclared if not | yes | deprecated cryptographic primitive; weak key size |
+| `P1:Deprecated or weak signing algorithm` | image-only, with or without a claim: at `--as-of`, the extracted scheme is already deprecated or disallowed for signature generation, or its key size or hash is below the SP 800-131A r2 minimum (security strength under 112 bits, e.g. RSA under 2048 bits, SHA-1 signatures) | supported if declared, undeclared if not | yes | deprecated cryptographic primitive; weak key size |
 | `S4:Sample-key signature` | the signing key is in the catalog and the signature matches it | contradicted if the BOM claims the key is protected (e.g. `securedBy`) or names a different key; supported if the BOM declares that exact key; undeclared otherwise | yes | new: signature made with a sample key |
 | `S5:Signer certificate validity` | signer certificate expired at `--as-of` or self-signed | per declared certificate fields, else undeclared | yes | expired or self-signed certificate |
 | `S6:Execution environment claim` | declared `executionEnvironment` vs the verifying stage's location | supported / contradicted / needs-review | no | unverifiable provenance claim |
@@ -359,7 +383,9 @@ reading downloads runs with `-I` where it is a standalone script.
 
 Mutability `locked` requires a documented or declared statement that the verifier or its key cannot change; else
 `unknown` and S7/Q1 become `needs-review` (D10). P1 thresholds come from SP 800-131A r2 (RSA below 2048 bits and
-equivalent are weak) and the verified IR 8547 dates (D11).
+equivalent are weak) and the primary-source IR 8547 dates (D11). P1 fires only on what is deprecated or disallowed
+**at `--as-of`**; a scheme merely scheduled for deprecation (ECDSA P-256 before 2030, for example) does not fire P1
+and is the business of Q1 and Q2 and the expiry timeline.
 
 ## 7. Catalog, knowledge base, policy
 
@@ -431,6 +457,18 @@ timeline and the paper read dates only from this file.
 - All proportions with Wilson 95% intervals (computed in-house, D17). Every false positive and false negative is
   listed with its cause (error analysis).
 
+**Label source per finding class (RQ2).** A class gets a held-out precision and recall figure only if its labels come
+from somewhere other than AnchorBOM's own rules:
+
+| Classes | Label source |
+|---|---|
+| S1, S2, S3, S7, C3; S4 and S5 when the fault is a false `securedBy` or wrong certificate fields; S8 (omitted asset); C1, C2 (component or model outside coverage) | the injector (which fault it wrote into the declared BOM or `device.json`), on top of oracle-confirmed extraction |
+| S4 (signed with a catalogued sample key) | the constructor (which key it signed with), confirmed by the oracle checking the signature with that key's public half |
+| S5 (expired or self-signed signer certificate) | the constructor (certificate dates and issuer it generated), confirmed by `rauc info` |
+| S9 (unsigned) | the constructor (unsigned variant), confirmed by the oracle showing no signature |
+| P1 | the oracle-reported scheme and key size, looked up in the policy table; constructed positives are FIT `sha1,rsa2048` images if the installed `mkimage` can still produce them, otherwise P1 has no constructed positive and no figure |
+| S6, Q1, Q2 | no independent label source (they rest on the knowledge base and declarations): shown on the device cases, reported without a precision and recall figure, and the paper says so |
+
 ### 9.3 Real-image sweep (user conditions)
 
 - **Frozen before running:** each sweep part commits its query list, selection rule and the resulting release list
@@ -474,9 +512,14 @@ Runners start once slice 1's cases and findings format exist, in parallel with s
 
 ### 9.6 Checkpoints during the evaluation
 
-- **After slice 1:** MCUboot-only metrics flow into a compiling paper that could be submitted as it stands.
-- **At the freeze:** if a later format is not finished and evaluated, the orchestrator tells the user and the claim
-  narrows to the formats that are.
+- **After slice 1:** MCUboot-only metrics on the **dev split** flow into a compiling paper that could be submitted as
+  it stands. There is no freeze and no held-out split yet, so that paper's results section labels every number
+  "dev split, not held-out", and `numbers.tex` carries the split name in each macro's source comment. This is a
+  fallback, not the final numbers.
+- **At the freeze:** the freeze is always taken over the whole package as it then stands (§9.5). If a later format is
+  not finished and evaluated by the freeze, the orchestrator tells the user, the freeze is taken at the narrowed
+  scope, the held-out split covers only the finished formats, and the claim narrows to them. Held-out numbers then
+  replace the dev-split numbers in the body.
 
 ## 10. The report (the only web UI)
 
@@ -505,11 +548,12 @@ Runners start once slice 1's cases and findings format exist, in parallel with s
 
 ### 11.1 `run.sh`
 
-Bash, `set -euo pipefail`, every path quoted. Finds `python3` (or `$PYTHON`), checks version >= 3.9, creates
+Bash, `set -euo pipefail`, every path quoted. Finds `python3` (or `$PYTHON`), checks version >= 3.9.2 (the floor of
+`cryptography` 51.0.1, which excludes 3.9.0 and 3.9.1), creates
 `3_security_analysis/anchorbom/.venv` (gitignored), installs `requirements.txt`, runs `python -m anchorbom run
 --samples 1_analysis_object/anchorbom/samples --out 4_analysis_output/anchorbom/latest --as-of 2026-12-12`, prints a
 per-case verdict table, and states where outputs went. Needs no evaluation tooling, baseline tool or network beyond
-pip. README prerequisite: Python 3.9+ with its `venv` module (Ubuntu: `python3-venv`).
+pip. README prerequisite: Python 3.9.2+ with its `venv` module (Ubuntu: `python3-venv`).
 
 ### 11.2 Python 3.9 proof
 
@@ -555,7 +599,7 @@ baselines and adding a format, rule or device. `TBD-post-build:` lines for the d
 - **Slice 1, MCUboot end to end:** parser, signature and trust, CBOM, BOM loader, rules, coverage with TFLite,
   knowledge base and expiry, findings JSON, report, CLI, `run.sh` with READMEs and the example, constructed MCUboot
   cases with oracle labels, metrics pipeline, MCUboot sweep (stops on a sample-key hit), then the **post-slice-1
-  checkpoint** (MCUboot-only paper compiles and is submittable).
+  checkpoint** (MCUboot-only paper with dev-split numbers, labelled as such, compiles and is submittable; §9.6).
 - **Slices 2-4:** ESP-IDF, FIT (configuration-signature attempt), RAUC; each brings its cases, sweep part and paper
   subsection. Baseline runners run in parallel from the end of slice 1, required ones first.
 - **Then:** the freeze, held-out generation and final metrics (numbers frozen 2026-12-12 end of day); paper results and
@@ -591,7 +635,7 @@ validated against the committed 1.7 schema with `jsonschema` (dev only). The 3.9
 | D8 | Canonical key fingerprint: SHA-256 over DER SubjectPublicKeyInfo, with format-native digests alongside | one identity across formats |
 | D9 | Sample-key catalog from pinned upstream commits; only public halves and fingerprints committed; private halves fetched to a temp folder at build time and deleted | secrets rule; push protection |
 | D10 | `locked` only with a documented or declared statement; otherwise `unknown` / needs review | never guessed |
-| D11 | P1 thresholds from SP 800-131A r2 and the verified IR 8547 dates | rules cite primary sources |
+| D11 | P1 thresholds from SP 800-131A r2 and the primary-source IR 8547 dates, applied at `--as-of` | rules cite primary sources |
 | D12 | CLI: `python -m anchorbom scan <case> --out <dir> --as-of DATE [--keyring PATH] [--pubkey PATH]` and `run` for a batch | one entry point for harness and evaluation |
 | D13 | AI model detection: TFLite only, with byte-identical matching and a flatbuffer-extent fallback | testable against a real model |
 | D14 | pytest (dev, 3.12) with in-test fixtures; the 3.9 floor proven by `run.sh` under uv-managed CPython 3.9 from a fresh clone | pytest 9.2 needs 3.10+ |
@@ -623,5 +667,6 @@ tollgate report's Stack requirements section.
 | A later format is not done by the freeze | post-slice-1 checkpoint keeps a submittable paper; claim narrows; user told |
 | The skill's gate rejects checks that cannot apply to a generated report | waivers with reasons, each listed to the user before acceptance |
 | downloads.openwrt.org refuses connections | retries, archive mirror, sha256 pins |
+| A runtime pin fails on Python 3.9 late in the build | PyPI metadata checked at design time (`cryptography` 51.0.1: `>=3.9, !=3.9.0, !=3.9.1`, cp39 wheel; `asn1crypto` 1.5.1: any); the wave-0 scaffold task's gate also installs the pins into uv's CPython 3.9 and imports them |
 | No real sample-key-signed release is found | the constructed demo case carries the money shot; "none found in N of M" is reported |
 | Evaluation and paper time on Saturday-Sunday | paper early sections drafted in parallel from wave 0; numbers are macros |
