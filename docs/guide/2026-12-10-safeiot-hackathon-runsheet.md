@@ -19,8 +19,9 @@
 - **Contact:** Discord https://discord.gg/yKvZVc6zHH , sdiotsec@gmail.com
 
 ## Project repo
-`Dotman-Bei/safeiot-hackathon-2026` (private), created by the guide 2026-12-10. Local clone:
-`C:\Users\bamig\Documents\VIBE CODE\Hackathons\safeiot-hackathon-2026` (sibling of the kit).
+**REPO: `Dotman-Bei/anchorbom`** (private). Created by the guide 2026-12-10 as `safeiot-hackathon-2026`,
+renamed by idea-forge the same day. Local clone keeps the old folder name:
+`C:/Users/bamig/Documents/VIBE CODE/Hackathons/safeiot-hackathon-2026`.
 
 ## Tollgate
 `docs/tollgate/2026-12-10-tollgate.md` (27e28c6). Verdicts: 0a, 0, 1, 2, 2.5, 3 all **CLEAR**.
@@ -78,19 +79,37 @@ User skills: Solidity/DeFi, TypeScript/React, Python/ML.
 - **Demo studio:** deliverable is a 5-minute-max pitch on the official slide template with a live workflow.
 - Hand over one paste block per message.
 
+## Brief verification (guide, 2026-12-10 20:00 WAT)
+`docs/idea-forge/2026-12-10-anchorbom-brief.md` (452bbf3): pushed, all fields present, feasibility notes
+included, rename confirmed. Re-checked: none of the 11 rival READMEs mentions secure boot, bootloader,
+MCUboot, eFuse, OTP, sample/test keys or root of trust.
+
+**Pack corrections (per idea-forge):** G9 resolved (CISA + G7 partners, "SBOM for AI - Minimum Elements",
+May 2026). G12 partly obsolete (bomcheck-iot found real ESP32 firmware shipping TFLite models). The
+white-space list is now mostly occupied.
+
+**Calendar fit: fits, with a build order.** About 89 h left at review. MCUboot end to end first (extract,
+verify claim, report, evaluate, harness), then ESP-IDF, U-Boot FIT, RAUC; stretch items last. All four
+formats stay must-haves; cutting one needs the user's OK. Risks: no real sample-key-signed public image
+turns up (the demo then uses a constructed, labelled one); evaluation and paper time; rivals' papers are
+already finished.
+
+**UI:** the HTML report is treated as web UI, so the FRONTEND SOURCE OF TRUTH lines apply. No landing page
+(the brief rules out a hosted site).
+
 ## Step status
 | Step | Status | Artifact | Seat settings |
 |---|---|---|---|
 | guide | in progress | this file | claude-sonnet-5-5, high |
 | 0a | done, verified | `docs/resources/2026-12-10-safeiot-hackathon/` | claude-opus-5-5, high |
-| 0 | pending (kickoff handed over 2026-12-10) | `docs/idea-forge/` | opus, max |
-| 1 | pending | `docs/superpowers/` | |
+| 0 | done, verified | `docs/idea-forge/2026-12-10-anchorbom-brief.md` | claude-opus-5-5, max |
+| 1 | pending (kickoff handed over 2026-12-10) | `docs/superpowers/` | opus, xhigh |
 | 2 | pending | task commits | |
 | 2.5 | pending | `docs/demo/` | |
 | 3 | pending | `docs/gates/` | |
 
 ## Next action
-User: run the Step 0 (idea-forge) kickoff in a new chat tab, then return here for brief review and calendar fit.
+User: run the Step 1 (architect) kickoff in a new chat tab, then return here to verify spec, plans and manifest.
 
 ## Open blockers / to confirm
 - User: join the Discord; create a HotCRP account early and check whether an abstract must be registered
